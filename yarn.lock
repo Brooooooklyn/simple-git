@@ -1966,8 +1966,8 @@ __metadata:
     "@types/node": "npm:^26.0.0"
     "@types/react": "npm:^19.0.0"
     "@types/react-dom": "npm:^19.0.0"
-    "@void/md": "npm:1.15.0"
-    "@void/react": "npm:1.15.0"
+    "@void/md": "npm:1.15.1"
+    "@void/react": "npm:1.15.1"
     markdown-it: "npm:^15.0.2"
     react: "npm:^19.2.1"
     react-dom: "npm:^19.2.1"
@@ -1975,7 +1975,7 @@ __metadata:
     tailwindcss: "npm:4.3.5"
     typescript: "npm:^7.0.0"
     vite: "npm:^8.0.0"
-    void: "npm:1.15.0"
+    void: "npm:1.15.1"
   languageName: unknown
   linkType: soft
 
@@ -3228,45 +3228,45 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@void/deploy-cloudflare@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/deploy-cloudflare@npm:1.15.0"
+"@void/deploy-cloudflare@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/deploy-cloudflare@npm:1.15.1"
   dependencies:
-    "@void/deploy-core": "npm:1.15.0"
+    "@void/deploy-core": "npm:1.15.1"
     jsonc-parser: "npm:^3.3.1"
-  checksum: 10c0/d9494a7389fd1d197caba734960fa9187f15ab5d5b8d11edcd0b01e39f16b7cb096992991bc4cfe52b94cd721ff341b6bc2f14d6ede2a6f7a10607fe3639098c
+  checksum: 10c0/a6ed29b9396ecd45011ede99038b4a643d7e24bf13ca98e6225a4896fdafa882d44f11eb1441809d991bfdad14540c9d754bbce73adee615423364c5f5267804
   languageName: node
   linkType: hard
 
-"@void/deploy-core@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/deploy-core@npm:1.15.0"
-  checksum: 10c0/f7150f9c989cd075f7e0be3f541c480bd8fbe4b24e39f93e8b7905c87d5146ad6ac31eeb3881eaba0ecfb12da0ec0daac36e38c3e22ae6349aca98cf0560e15d
+"@void/deploy-core@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/deploy-core@npm:1.15.1"
+  checksum: 10c0/06fb39d5785ff55315e01b56e289f747558caa5a1b3bece228b20ac9494825724c2b2fb1dfe76897bd4523b41b9e6ab9e22c3944b91c22ae94db631714860607
   languageName: node
   linkType: hard
 
-"@void/edge@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/edge@npm:1.15.0"
+"@void/edge@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/edge@npm:1.15.1"
   dependencies:
-    "@void/deploy-core": "npm:1.15.0"
-  checksum: 10c0/7e29f69344bb849830f7493387bf0a0c6befb5bd9310200594568c94c214eb09ab90433920fa1d53d7bf4f4740bd175cec56b3e3b895dcc05bb8244f59048db0
+    "@void/deploy-core": "npm:1.15.1"
+  checksum: 10c0/7ccc71dfa6ac85203f913c899873bec755fda11a0c6e407085be3f0887b66d1a976b68d15925fd294663decdfd2a14bd39c5c697d8dabe92fadd3ad1a10688aa
   languageName: node
   linkType: hard
 
-"@void/isr@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/isr@npm:1.15.0"
+"@void/isr@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/isr@npm:1.15.1"
   dependencies:
     "@cloudflare/workers-types": "npm:^5.20261208.1"
-    "@void/edge": "npm:1.15.0"
-  checksum: 10c0/bf9609ee13ee572861a44942f1741fd1cee325aba162bf4ab4dfbd20ee24465d01e0bfe809b020a315c0936afe457d8f7dc3c59dcac8c41d8eda89929999c196
+    "@void/edge": "npm:1.15.1"
+  checksum: 10c0/3c72e7645cf6783c5a2cf59527532ba641b0f210945a133c4205f921a0f9045732e4375ca44028d6156a2159d29651d36a61046d503390fede2d03b7077325cf
   languageName: node
   linkType: hard
 
-"@void/md@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/md@npm:1.15.0"
+"@void/md@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/md@npm:1.15.1"
   dependencies:
     "@pierre/highlights": "npm:^0.6.0"
     gray-matter: "npm:^4.0.3"
@@ -3281,32 +3281,32 @@ __metadata:
     tinyglobby: "npm:^0.2.17"
   peerDependencies:
     vite: ^8.0.0
-    void: 1.15.0
-  checksum: 10c0/c70e7041cb7cae32157b9cc2b3623f2b82c64ebf2a555dcef3a43185db348771569d598fcb731d35d85870bf2e2f202c50c8a43b70c9b40978e83c8d997b8797
+    void: 1.15.1
+  checksum: 10c0/a7cb448e825dc553cf3eebaa07b6a3ed85a850cca6d114de6e59f0914a7d3d099374104798881c3a21dbe40902c7bf50511991ac657c5b147387bbb1cea7974c
   languageName: node
   linkType: hard
 
-"@void/platform@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/platform@npm:1.15.0"
+"@void/platform@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/platform@npm:1.15.1"
   dependencies:
-    "@void/deploy-core": "npm:1.15.0"
+    "@void/deploy-core": "npm:1.15.1"
     pathslash: "npm:^0.1.0"
-  checksum: 10c0/655358a4125adf76c22f739764f849446e8797ebcd0d8c825d130532ce996a188c5844f47fd38a9c5d548679d3c160b53e21c93257707ff8d48a7fddf4245fb6
+  checksum: 10c0/caab10df50ab71acfd1cb71e4e8eceb1983d2df8cdb8b02a762e8636e569ccafbd65398b2194e721f128c1c2c3c9faa43fe96a1ab393e7f8b9ef4a799b38f3df
   languageName: node
   linkType: hard
 
-"@void/react@npm:1.15.0":
-  version: 1.15.0
-  resolution: "@void/react@npm:1.15.0"
+"@void/react@npm:1.15.1":
+  version: 1.15.1
+  resolution: "@void/react@npm:1.15.1"
   dependencies:
     "@vitejs/plugin-react": "npm:^6.3.1"
   peerDependencies:
     react: ^19.0.0
     react-dom: ^19.0.0
     vite: ^8.0.0
-    void: 1.15.0
-  checksum: 10c0/7d99ad33cb57601e1c8834440a055d80a52c9bbcad9f928b5bbfa41ae32af68791da90cee39e3524a790b1fe0ae23b8d505d6a48adc8b3fbadaca389ddcdd47f
+    void: 1.15.1
+  checksum: 10c0/fa990ce608eb6172a85fde567ca4adda89d4045f4da62637c068185e2ce4069046dcb77de1cab611388ef5b9af8ecd3b7d00286d9b3777c7ad7ffc7e0125e700
   languageName: node
   linkType: hard
 
@@ -6776,9 +6776,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"void@npm:1.15.0":
-  version: 1.15.0
-  resolution: "void@npm:1.15.0"
+"void@npm:1.15.1":
+  version: 1.15.1
+  resolution: "void@npm:1.15.1"
   dependencies:
     "@cloudflare/build-output-utils": "npm:1.0.2"
     "@cloudflare/config": "npm:1.1.1"
@@ -6789,11 +6789,11 @@ __metadata:
     "@cloudflare/workers-types": "npm:^5.20261208.1"
     "@cloudflare/workers-utils": "npm:^0.64.0"
     "@napi-rs/keyring": "npm:^2.1.2"
-    "@void/deploy-cloudflare": "npm:1.15.0"
-    "@void/deploy-core": "npm:1.15.0"
-    "@void/edge": "npm:1.15.0"
-    "@void/isr": "npm:1.15.0"
-    "@void/platform": "npm:1.15.0"
+    "@void/deploy-cloudflare": "npm:1.15.1"
+    "@void/deploy-core": "npm:1.15.1"
+    "@void/edge": "npm:1.15.1"
+    "@void/isr": "npm:1.15.1"
+    "@void/platform": "npm:1.15.1"
     better-auth: "npm:^1.7.30"
     better-sqlite3: "npm:^13.2.0"
     blake3-jit: "npm:^1.1.1"
@@ -6837,7 +6837,7 @@ __metadata:
       optional: true
   bin:
     void: dist/cli/cli.mjs
-  checksum: 10c0/94b1589ef5db8a4f2192cb7b2fe7d8dfb7fb5ecb43a0bdfa7faa3e095121c87aa95512a73b86dc6fdfe69efc26c4c6373f6f72333e0e85c6b8ddfdd6fb4e49dd
+  checksum: 10c0/931a25d5b5805dfe89ce21179c3cbb13d1ba1cfe4e78cac86ec1f8f10934e52b6c5993a0209a11ee07f9db3b9dfb024799c1e911bac41dbbbac6d35edb92df41
   languageName: node
   linkType: hard
 
