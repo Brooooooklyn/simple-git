@@ -9,6 +9,7 @@ import {
   FetchOptions,
   GitErrorCode,
   isGitError,
+  ProxyOptions,
   RepoBuilder,
   Repository,
   Signature,
@@ -331,4 +332,9 @@ test("isGitError is total: a throwing Error[Symbol.hasInstance] cannot hijack th
       delete Error[Symbol.hasInstance];
     }
   }
+});
+
+test("RepoBuilder.branch and ProxyOptions.url reject an interior NUL with InvalidArg", (t) => {
+  t.throws(() => new RepoBuilder().branch("a\0b"), { code: "InvalidArg" });
+  t.throws(() => new ProxyOptions().url("http://a\0b"), { code: "InvalidArg" });
 });

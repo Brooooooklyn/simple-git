@@ -145,3 +145,19 @@ test("referenceSymbolic creates a symbolic ref that resolves through", (t) => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// A path git2 rejects (interior NUL) must abort the checkout. Silently dropping
+// it would leave no pathspec at all, and a forced checkout would then overwrite
+// every locally modified file.
+test("checkoutHead throws on a path with an interior NUL and touches nothing", (t) => {
+  const { root, work, repo } = makeRepo();
+  try {
+    writeFileSync(join(work, "file.txt"), "local\n");
+    t.throws(() => repo.checkoutHead({ force: true, paths: ["bad\0path"] }), {
+      message: /Invalid checkout path/,
+    });
+    t.is(readFileSync(join(work, "file.txt"), "utf8"), "local\n");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

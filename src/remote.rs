@@ -512,7 +512,7 @@ impl Remote {
         .push_refspecs()
         .convert("Failed to read remote push refspecs")?
         .iter()
-        .filter_map(|r| r.ok().flatten().map(|s| s.to_owned()))
+        .filter_map(|r| r.ok().map(|s| s.to_owned()))
         .collect()
     } else {
       refspecs
@@ -604,7 +604,7 @@ unsafe impl Send for RemoteFetchTask {}
 
 impl RemoteFetchTask {
   fn run(&mut self) -> Result<()> {
-    let repo = reopen_worker_repo(&self.repo_path, self.open_flags)?;
+    let mut repo = reopen_worker_repo(&self.repo_path, self.open_flags)?;
     // Restore the parent repo's namespace before resolving the remote so the
     // reopened worker handle resolves/updates the namespaced refs, matching
     // sync `fetch`.
@@ -727,7 +727,7 @@ unsafe impl Send for RemotePushTask {}
 
 impl RemotePushTask {
   fn run(&mut self) -> Result<()> {
-    let repo = reopen_worker_repo(&self.repo_path, self.open_flags)?;
+    let mut repo = reopen_worker_repo(&self.repo_path, self.open_flags)?;
     // Restore the parent repo's namespace before resolving the remote so the
     // reopened worker handle resolves the namespaced refs, matching sync `push`.
     if let Some(ns) = &self.namespace {
@@ -1055,7 +1055,9 @@ impl FetchOptions {
     reject_interior_nul(&headers, "custom header").code_into(env)?;
     self
       .inner
-      .custom_headers(&headers.iter().map(|s| s.as_str()).collect::<Vec<_>>());
+      .custom_headers(&headers.iter().map(|s| s.as_str()).collect::<Vec<_>>())
+      .convert("Failed to set custom headers")
+      .code_into(env)?;
     Ok(self)
   }
 }
@@ -1156,7 +1158,9 @@ impl PushOptions {
     reject_interior_nul(&headers, "custom header").code_into(env)?;
     self
       .inner
-      .custom_headers(&headers.iter().map(|s| s.as_str()).collect::<Vec<_>>());
+      .custom_headers(&headers.iter().map(|s| s.as_str()).collect::<Vec<_>>())
+      .convert("Failed to set custom headers")
+      .code_into(env)?;
     Ok(self)
   }
 
@@ -1168,16 +1172,17 @@ impl PushOptions {
     reject_interior_nul(&options, "remote push option").code_into(env)?;
     self
       .inner
-      .remote_push_options(&options.iter().map(|s| s.as_str()).collect::<Vec<_>>());
+      .remote_push_options(&options.iter().map(|s| s.as_str()).collect::<Vec<_>>())
+      .convert("Failed to set remote push options")
+      .code_into(env)?;
     Ok(self)
   }
 }
 
-/// git2 builds a `CString` from each of these strings with an internal
-/// `unwrap`, so an interior NUL byte would panic — and because this crate does
-/// not opt into `catch_unwind`, that panic aborts the whole Node process.
-/// Reject NULs up front so a bad value surfaces as an ordinary JS error.
-fn reject_interior_nul(values: &[String], what: &str) -> Result<()> {
+/// git2 builds a `CString` from each of these strings and reports an interior
+/// NUL byte as a generic error. Reject NULs up front so a bad value surfaces as
+/// a JS error with the more precise `InvalidArg` code.
+pub(crate) fn reject_interior_nul(values: &[String], what: &str) -> Result<()> {
   for value in values {
     if value.contains('\0') {
       return Err(Error::new(
@@ -1262,9 +1267,16 @@ impl ProxyOptions {
   /// Specify the exact URL of the proxy to use.
   ///
   /// Note that this will override `auto` specified before.
-  pub fn url(&mut self, url: String) -> &Self {
-    self.inner.url(url.as_str());
+  ///
+  /// Throws if the URL contains an interior NUL byte.
+  pub fn url(&mut self, env: Env, url: String) -> napi::Result<&Self> {
+    reject_interior_nul(std::slice::from_ref(&url), "proxy URL").code_into(env)?;
     self
+      .inner
+      .url(url.as_str())
+      .convert("Failed to set proxy URL")
+      .code_into(env)?;
+    Ok(self)
   }
 }
 

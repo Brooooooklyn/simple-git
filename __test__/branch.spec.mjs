@@ -140,3 +140,27 @@ test("upstream returns null when the branch has no configured upstream", (t) => 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// A branch whose name is not valid UTF-8 is skipped; it must not fail the whole
+// listing. The ref goes straight into packed-refs because some filesystems
+// (e.g. APFS) refuse to create a loose ref with such a file name.
+test("branches skips a branch whose name is not valid utf-8", (t) => {
+  const { root, work, repo } = makeRepo();
+  try {
+    const oid = seedCommit(repo, work);
+    writeFileSync(
+      join(work, ".git", "packed-refs"),
+      Buffer.concat([
+        Buffer.from(`${oid} refs/heads/caf`),
+        Buffer.from([0xe9]),
+        Buffer.from("\n"),
+      ]),
+    );
+    t.deepEqual(
+      new Repository(work).branches().map((b) => b.name()),
+      ["main"],
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

@@ -246,7 +246,7 @@ pub(crate) fn reopen_worker_repo(path: &str, open_flags: Option<u32>) -> Result<
 /// A no-op when neither is set (the common case), so default repos behave
 /// exactly as a freshly reopened handle.
 fn restore_worker_handle_state(
-  repo: &git2::Repository,
+  repo: &mut git2::Repository,
   namespace: Option<&str>,
   workdir: Option<&str>,
 ) -> Result<()> {
@@ -288,8 +288,12 @@ pub struct GitCloneTask {
 
 impl GitLastModifiedDateTask {
   fn run(&mut self) -> Result<Option<DateTime<Utc>>> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     get_file_modification(&repo, &self.filepath)
       .convert_without_message()
       .map(|value| value.map(|m| m.committer_time))
@@ -323,8 +327,12 @@ impl Task for GitLastModifiedDateTask {
 
 impl GitLatestModifiedDateTask {
   fn run(&mut self) -> Result<i64> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     get_file_modification(&repo, &self.filepath)
       .convert_without_message()?
       .map(|m| m.committer_time.timestamp_millis())
@@ -364,8 +372,12 @@ impl Task for GitLatestModifiedDateTask {
 
 impl GitCreatedDateTask {
   fn run(&mut self) -> Result<i64> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     get_file_created_date(&repo, &self.filepath)
       .convert_without_message()?
       .map(|d| d.timestamp_millis())
@@ -405,8 +417,12 @@ impl Task for GitCreatedDateTask {
 
 impl GitModificationTask {
   fn run(&mut self) -> Result<Option<FileModification>> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     // Same enriched wrapper as the sync method (created merged in), so the async
     // result is identical -- computed AFTER reopen + restore.
     get_file_modification_with_created(&repo, &self.filepath).convert_without_message()
@@ -440,8 +456,12 @@ impl Task for GitModificationTask {
 
 impl GitBulkModificationTask {
   fn run(&mut self) -> Result<HashMap<String, Option<FileModification>>> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     // Same `_with_created` wrapper as the sync method (GC7) so the async result
     // is byte-identical, including each record's `created` creation commit.
     get_files_modification_with_created(&repo, &self.filepaths).convert_without_message()
@@ -478,8 +498,12 @@ impl Task for GitBulkModificationTask {
 
 impl GitStatusTask {
   fn run(&mut self) -> Result<Vec<FileStatus>> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     collect_statuses(&repo, self.options.clone())
   }
 }
@@ -511,8 +535,12 @@ impl Task for GitStatusTask {
 
 impl GitBlameTask {
   fn run(&mut self) -> Result<Vec<BlameHunk>> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     collect_blame(&repo, &self.filepath, self.options.clone())
   }
 }
@@ -544,8 +572,12 @@ impl Task for GitBlameTask {
 
 impl GitCommitTask {
   fn run(&mut self) -> Result<String> {
-    let repo = reopen_worker_repo(&self.path, self.open_flags)?;
-    restore_worker_handle_state(&repo, self.namespace.as_deref(), self.workdir.as_deref())?;
+    let mut repo = reopen_worker_repo(&self.path, self.open_flags)?;
+    restore_worker_handle_state(
+      &mut repo,
+      self.namespace.as_deref(),
+      self.workdir.as_deref(),
+    )?;
     let tree = repo
       .find_tree(self.tree_oid)
       .convert(format!("Find tree from OID [{}] failed", self.tree_oid))?;
@@ -679,6 +711,12 @@ impl Repository {
   /// IDENTICAL error.
   pub(crate) fn inner(&self) -> Result<&git2::Repository> {
     self.inner.as_ref().ok_or_else(disposed_error)
+  }
+
+  /// Mutable counterpart of `inner()`, for the git2 setters that require
+  /// `&mut Repository`. Same disposed-state check, identical error.
+  fn inner_mut(&mut self) -> Result<&mut git2::Repository> {
+    self.inner.as_mut().ok_or_else(disposed_error)
   }
 }
 
@@ -987,9 +1025,9 @@ impl Repository {
   /// If `update_link` is true, create/update the gitlink file in the workdir
   /// and set config "core.worktree" (if workdir is not the parent of the .git
   /// directory).
-  pub fn set_workdir(&self, path: String, update_gitlink: bool) -> Result<()> {
+  pub fn set_workdir(&mut self, path: String, update_gitlink: bool) -> Result<()> {
     self
-      .inner()?
+      .inner_mut()?
       .set_workdir(PathBuf::from(path).as_path(), update_gitlink)
       .convert_without_message()?;
     Ok(())
@@ -1012,9 +1050,9 @@ impl Repository {
 
   #[napi]
   /// Set the active namespace for this repository.
-  pub fn set_namespace(&self, namespace: String) -> Result<()> {
+  pub fn set_namespace(&mut self, namespace: String) -> Result<()> {
     self
-      .inner()?
+      .inner_mut()?
       .set_namespace(&namespace)
       .convert_without_message()?;
     Ok(())
@@ -1022,8 +1060,11 @@ impl Repository {
 
   #[napi]
   /// Remove the active namespace for this repository.
-  pub fn remove_namespace(&self) -> Result<()> {
-    self.inner()?.remove_namespace().convert_without_message()?;
+  pub fn remove_namespace(&mut self) -> Result<()> {
+    self
+      .inner_mut()?
+      .remove_namespace()
+      .convert_without_message()?;
     Ok(())
   }
 
@@ -1055,7 +1096,7 @@ impl Repository {
       .map(|remotes| {
         remotes
           .into_iter()
-          .filter_map(|name| name.ok().flatten().map(|name| name.to_owned()))
+          .filter_map(|name| name.ok().map(|name| name.to_owned()))
           .collect()
       })
       .convert("Fetch remotes failed")
@@ -1208,7 +1249,7 @@ impl Repository {
         .remote_rename(&name, &new_name)
         .convert(format!("Failed to rename remote [{}]", name))?
         .into_iter()
-        .filter_map(|s| s.ok().flatten().map(|s| s.to_owned()))
+        .filter_map(|s| s.ok().map(|s| s.to_owned()))
         .collect::<Vec<_>>(),
     )
   }
@@ -1369,7 +1410,13 @@ impl Repository {
         .code_into(env)?;
       for branch in branches {
         let (branch, branch_type) = branch.convert_without_message().code_into(env)?;
-        if let Some(name) = branch.name().convert_without_message().code_into(env)? {
+        // Read the raw bytes: `git2::Branch::name()` errors on a non-UTF-8 name,
+        // which would fail the whole listing instead of skipping that branch.
+        let name = branch
+          .name_bytes()
+          .convert_without_message()
+          .code_into(env)?;
+        if let Ok(name) = std::str::from_utf8(name) {
           specs.push((name.to_owned(), branch_type));
         }
       }
@@ -1476,7 +1523,7 @@ impl Repository {
   /// overwrite local modifications.
   pub fn checkout_tree(&self, treeish: &GitObject, options: Option<CheckoutOptions>) -> Result<()> {
     ensure_alive(&treeish.alive)?;
-    let mut builder = build_checkout_builder(options);
+    let mut builder = build_checkout_builder(options)?;
     self
       .inner()?
       .checkout_tree(&treeish.inner, Some(&mut builder))
@@ -1490,7 +1537,7 @@ impl Repository {
   /// The checkout is **safe** by default — pass `options.force = true` to
   /// overwrite local modifications.
   pub fn checkout_head(&self, options: Option<CheckoutOptions>) -> Result<()> {
-    let mut builder = build_checkout_builder(options);
+    let mut builder = build_checkout_builder(options)?;
     self
       .inner()?
       .checkout_head(Some(&mut builder))
@@ -1504,7 +1551,7 @@ impl Repository {
   /// The checkout is **safe** by default — pass `options.force = true` to
   /// overwrite local modifications.
   pub fn checkout_index(&self, options: Option<CheckoutOptions>) -> Result<()> {
-    let mut builder = build_checkout_builder(options);
+    let mut builder = build_checkout_builder(options)?;
     self
       .inner()?
       .checkout_index(None, Some(&mut builder))
@@ -1763,7 +1810,7 @@ impl Repository {
       .map(|tags| {
         tags
           .into_iter()
-          .filter_map(|s| s.ok().flatten().map(|s| s.to_owned()))
+          .filter_map(|s| s.ok().map(|s| s.to_owned()))
           .collect()
       })
   }
@@ -2498,7 +2545,7 @@ fn collect_statuses(
   repo: &git2::Repository,
   options: Option<StatusOptions>,
 ) -> Result<Vec<FileStatus>> {
-  let mut opts = build_status_opts(options);
+  let mut opts = build_status_opts(options)?;
   let statuses = repo.statuses(Some(&mut opts)).convert_without_message()?;
   Ok(
     statuses

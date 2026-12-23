@@ -561,6 +561,8 @@ export declare class ProxyOptions {
    * Specify the exact URL of the proxy to use.
    *
    * Note that this will override `auto` specified before.
+   *
+   * Throws if the URL contains an interior NUL byte.
    */
   url(url: string): this
 }
@@ -916,6 +918,8 @@ export declare class RepoBuilder {
    * Specify the name of the branch to check out after the clone.
    *
    * If not specified, the remote's default branch will be used.
+   *
+   * Throws if the branch name contains an interior NUL byte.
    */
   branch(branch: string): this
   /**
@@ -2134,7 +2138,12 @@ export interface ConfigEntry {
  * `set_*`/`remove_entry` write by default.
  */
 export declare const enum ConfigLevel {
-  /** System-wide on Windows, for compatibility with portable git */
+  /**
+   * System-wide on Windows, for compatibility with portable git.
+   *
+   * Never reported anymore: libgit2 2.0 dropped this level. The member is kept
+   * so the numeric values of the other levels stay stable.
+   */
   ProgramData = 0,
   /** System-wide configuration file, e.g. /etc/gitconfig */
   System = 1,

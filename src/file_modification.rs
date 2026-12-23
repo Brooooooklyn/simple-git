@@ -137,7 +137,7 @@ pub(crate) fn get_file_modification(
 ) -> std::result::Result<Option<FileModification>, git2::Error> {
   let mut diff_options = git2::DiffOptions::new();
   diff_options.disable_pathspec_match(false);
-  diff_options.pathspec(filepath);
+  diff_options.pathspec(filepath)?;
   let mut rev_walk = repo.revwalk()?;
   rev_walk.push_head()?;
   // Sort::TIME | Sort::TOPOLOGICAL: newest commits first (git-log order), so the
@@ -413,7 +413,7 @@ pub(crate) fn get_files_modification(
   let mut diff_options = git2::DiffOptions::new();
   diff_options.disable_pathspec_match(false);
   for p in &unresolved {
-    diff_options.pathspec(p);
+    diff_options.pathspec(p)?;
   }
 
   let mut rev_walk = repo.revwalk()?;

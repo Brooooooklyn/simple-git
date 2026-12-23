@@ -56,13 +56,10 @@ impl Branch {
   /// Returns `None` if the name is not valid utf-8.
   pub fn name(&self) -> Result<Option<String>> {
     ensure_alive(&self.alive)?;
-    Ok(
-      self
-        .inner
-        .name()
-        .convert_without_message()?
-        .map(|name| name.to_owned()),
-    )
+    // `git2::Branch::name()` errors on a non-UTF-8 name, so go through the raw
+    // bytes to keep reporting that case as `None`.
+    let name = self.inner.name_bytes().convert_without_message()?;
+    Ok(std::str::from_utf8(name).ok().map(|name| name.to_owned()))
   }
 
   #[napi]
