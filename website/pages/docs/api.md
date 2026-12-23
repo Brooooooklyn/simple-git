@@ -2031,7 +2031,7 @@ Indicate whether the repository will be cloned as a bare repository or not.
 branch(branch: string): this
 ```
 
-Specify the name of the branch to check out after the clone. If not specified, the remote's default branch will be used.
+Specify the name of the branch to check out after the clone. If not specified, the remote's default branch will be used. Throws if the branch name contains an interior NUL byte.
 
 #### cloneLocal
 
@@ -2219,7 +2219,7 @@ Try to auto-detect the proxy from the git configuration. Note that this will ove
 url(url: string): this
 ```
 
-Specify the exact URL of the proxy to use. Note that this will override `auto` specified before.
+Specify the exact URL of the proxy to use. Note that this will override `auto` specified before. Throws if the URL contains an interior NUL byte.
 
 ### RemoteCallbacks
 
@@ -2632,7 +2632,7 @@ export declare const enum ConfigLevel {
 
 The priority level a configuration entry or file applies to. Higher levels take precedence; `Local` (the repository's own `.git/config`) is where `set_*`/`remove_entry` write by default.
 
-- `ProgramData` (`0`) — system-wide on Windows, for compatibility with portable git.
+- `ProgramData` (`0`) — system-wide on Windows, for compatibility with portable git. Never reported anymore: libgit2 2.0 dropped this level, and the member is kept so the other values stay stable.
 - `System` (`1`) — system-wide configuration file, e.g. `/etc/gitconfig`.
 - `Xdg` (`2`) — XDG-compatible configuration file, e.g. `~/.config/git/config`.
 - `Global` (`3`) — user-specific configuration, e.g. `~/.gitconfig`.

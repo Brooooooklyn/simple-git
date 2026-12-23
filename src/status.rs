@@ -1,5 +1,8 @@
 use napi_derive::napi;
 
+use crate::Result;
+use crate::error::IntoNapiError;
+
 /// Options controlling how a working-tree status scan is performed.
 ///
 /// Every field is optional; omitted fields fall back to the git CLI defaults
@@ -66,7 +69,7 @@ pub struct FileStatus {
 ///
 /// Defaults match the git CLI: `include_untracked` is enabled unless explicitly
 /// disabled; every other flag is opt-in.
-pub(crate) fn build_status_opts(opts: Option<StatusOptions>) -> git2::StatusOptions {
+pub(crate) fn build_status_opts(opts: Option<StatusOptions>) -> Result<git2::StatusOptions> {
   let mut builder = git2::StatusOptions::new();
   let opts = opts.unwrap_or(StatusOptions {
     include_untracked: None,
@@ -87,10 +90,10 @@ pub(crate) fn build_status_opts(opts: Option<StatusOptions>) -> git2::StatusOpti
   builder.renames_index_to_workdir(opts.renames_index_to_workdir.unwrap_or(false));
   if let Some(pathspec) = opts.pathspec {
     for p in pathspec {
-      builder.pathspec(p);
+      builder.pathspec(p).convert("Invalid status pathspec")?;
     }
   }
-  builder
+  Ok(builder)
 }
 
 /// Decode a `git2::Status` into a `FileStatus`, preserving the raw bits.

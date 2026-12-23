@@ -2,6 +2,9 @@ use std::path::Path;
 
 use napi_derive::napi;
 
+use crate::Result;
+use crate::error::IntoNapiError;
+
 /// Options controlling how a checkout writes files into the working directory.
 ///
 /// The default is a **safe** checkout (matching `git checkout`): files with
@@ -32,10 +35,10 @@ pub struct CheckoutOptions {
 /// overwrite uncommitted working-tree changes.
 pub(crate) fn build_checkout_builder(
   options: Option<CheckoutOptions>,
-) -> git2::build::CheckoutBuilder<'static> {
+) -> Result<git2::build::CheckoutBuilder<'static>> {
   let mut builder = git2::build::CheckoutBuilder::new();
   let Some(options) = options else {
-    return builder;
+    return Ok(builder);
   };
   if options.force.unwrap_or(false) {
     builder.force();
@@ -48,11 +51,13 @@ pub(crate) fn build_checkout_builder(
   }
   if let Some(paths) = options.paths {
     for path in paths {
-      builder.path(path);
+      // Must propagate: dropping a rejected path would widen the checkout to
+      // every file, clobbering local changes when `force` is set.
+      builder.path(path).convert("Invalid checkout path")?;
     }
   }
   if let Some(target_dir) = options.target_dir {
     builder.target_dir(Path::new(&target_dir));
   }
-  builder
+  Ok(builder)
 }

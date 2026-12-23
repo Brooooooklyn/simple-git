@@ -15,7 +15,10 @@ const MAX_SAFE_INTEGER: i64 = 9_007_199_254_740_991;
 /// take precedence; `Local` (the repository's own `.git/config`) is where
 /// `set_*`/`remove_entry` write by default.
 pub enum ConfigLevel {
-  /// System-wide on Windows, for compatibility with portable git
+  /// System-wide on Windows, for compatibility with portable git.
+  ///
+  /// Never reported anymore: libgit2 2.0 dropped this level. The member is kept
+  /// so the numeric values of the other levels stay stable.
   ProgramData,
   /// System-wide configuration file, e.g. /etc/gitconfig
   System,
@@ -36,7 +39,6 @@ pub enum ConfigLevel {
 impl From<git2::ConfigLevel> for ConfigLevel {
   fn from(value: git2::ConfigLevel) -> Self {
     match value {
-      git2::ConfigLevel::ProgramData => ConfigLevel::ProgramData,
       git2::ConfigLevel::System => ConfigLevel::System,
       git2::ConfigLevel::XDG => ConfigLevel::Xdg,
       git2::ConfigLevel::Global => ConfigLevel::Global,

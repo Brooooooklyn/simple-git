@@ -199,3 +199,16 @@ test("statusesAsync matches sync on a force-bare-opened repo (both reject)", asy
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// A pathspec git2 rejects (interior NUL) must throw, not silently widen the scan.
+test("statuses throws on a pathspec with an interior NUL", (t) => {
+  const dir = makeTempRepo();
+  try {
+    const repo = new Repository(dir);
+    t.throws(() => repo.statuses({ pathspec: ["bad\0path"] }), {
+      message: /Invalid status pathspec/,
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

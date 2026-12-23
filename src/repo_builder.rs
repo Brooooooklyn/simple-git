@@ -6,7 +6,10 @@ use napi::bindgen_prelude::*;
 use napi_derive::napi;
 
 use crate::{
-  GitErrorCode, Result, coded_error, error::IntoNapiError, remote::FetchOptions, repo::Repository,
+  CodeInto, GitErrorCode, Result, coded_error,
+  error::IntoNapiError,
+  remote::{FetchOptions, reject_interior_nul},
+  repo::Repository,
 };
 
 #[napi]
@@ -102,9 +105,16 @@ impl RepoBuilder {
   /// Specify the name of the branch to check out after the clone.
   ///
   /// If not specified, the remote's default branch will be used.
-  pub fn branch(&mut self, branch: String) -> &Self {
-    self.builder.branch(&branch);
+  ///
+  /// Throws if the branch name contains an interior NUL byte.
+  pub fn branch(&mut self, env: Env, branch: String) -> napi::Result<&Self> {
+    reject_interior_nul(std::slice::from_ref(&branch), "branch name").code_into(env)?;
     self
+      .builder
+      .branch(&branch)
+      .convert("Failed to set the branch to check out")
+      .code_into(env)?;
+    Ok(self)
   }
 
   #[napi]
