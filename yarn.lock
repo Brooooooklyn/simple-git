@@ -909,24 +909,24 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/inter@npm:^5.2.8":
-  version: 5.3.0
-  resolution: "@fontsource-variable/inter@npm:5.3.0"
-  checksum: 10c0/46fbe41e8482a718f99634c8254346c6081d615415059be12e177224c903d688199125967825e75d4b8122668fd83f70880e11d4e02d08c20b503c65fe2a96d1
+"@fontsource-variable/inter@npm:^6.0.0":
+  version: 6.0.3
+  resolution: "@fontsource-variable/inter@npm:6.0.3"
+  checksum: 10c0/8be6699a4ca9524126ce5e5eb090738daeb296c9b2badf67f47a0e4026cbe4bc1ebd9120d298caba988f4b7f8e89a58eb6d7fc01b6f3b3cd3dbf727fe872f216
   languageName: node
   linkType: hard
 
-"@fontsource-variable/jetbrains-mono@npm:^5.2.8":
-  version: 5.3.0
-  resolution: "@fontsource-variable/jetbrains-mono@npm:5.3.0"
-  checksum: 10c0/ba983321b530a56696b12390a377c79a962376a33359eeda37c9a2141450802e0b630e6c232d90aab0281179e623d01c77d1bc8059ce595fe865fbc6d6022ffb
+"@fontsource-variable/jetbrains-mono@npm:^6.0.0":
+  version: 6.0.3
+  resolution: "@fontsource-variable/jetbrains-mono@npm:6.0.3"
+  checksum: 10c0/d9268b15f762d7b8e4bd7d421980e1b5d1caafc4892359daa598a74d0746263295e27f019c7472e6e820bb82cb84f535511662a5b3cfcbebaafe2076d26e0730
   languageName: node
   linkType: hard
 
-"@fontsource-variable/space-grotesk@npm:^5.2.10":
-  version: 5.3.0
-  resolution: "@fontsource-variable/space-grotesk@npm:5.3.0"
-  checksum: 10c0/5b92b6c2878be04996caf1785bb7b0920e33c097da1d0c3568355a33a63797c809c1f3b14d19711561129cb2273f1c81adadadd8e6af6165b8f70310a0923189
+"@fontsource-variable/space-grotesk@npm:^6.0.0":
+  version: 6.0.2
+  resolution: "@fontsource-variable/space-grotesk@npm:6.0.2"
+  checksum: 10c0/8c700d180829ce7ba92155baa605c869a1a5d4759be30b7fc94e2361cbd7ee8aa9cae8b42be4530737c020286fbeae0123b190610e6c7408acaaa0b45286688e
   languageName: node
   linkType: hard
 
@@ -1922,9 +1922,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@napi-rs/simple-git-website@workspace:website"
   dependencies:
-    "@fontsource-variable/inter": "npm:^5.2.8"
-    "@fontsource-variable/jetbrains-mono": "npm:^5.2.8"
-    "@fontsource-variable/space-grotesk": "npm:^5.2.10"
+    "@fontsource-variable/inter": "npm:^6.0.0"
+    "@fontsource-variable/jetbrains-mono": "npm:^6.0.0"
+    "@fontsource-variable/space-grotesk": "npm:^6.0.0"
     "@playwright/test": "npm:^1.50.0"
     "@tailwindcss/vite": "npm:4.3.5"
     "@types/node": "npm:^26.0.0"
